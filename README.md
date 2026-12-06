@@ -6,7 +6,7 @@ Institutional-grade client, policy and commission management for insurance agenc
 
 > **Background.** Based on a production CRM I designed and built for an insurance agency (in live use since October 2026; code is client-owned, so this is an independent clean-room reimplementation). All insurers, products, rates, people and amounts in this repository are fictional.
 
-**Live demo:** https://covelyn.vercel.app (synthetic data only; demo credentials on request).
+**Live demo:** https://covelyn.vercel.app — Login: demo / demo (synthetic data only).
 
 **This repository is a case study.** The complete application (source, migrations, tests, CI) lives in a private repository; access for reviewers is available on request. Below: the problem, the design decisions, screenshots and a few short excerpts of the core code.
 
@@ -39,6 +39,7 @@ Spreadsheets fail at exactly these points: rates get hardcoded, a late correctio
 | Printable statement | Per agent and month: own production, team production, clawbacks, totals; print/PDF stylesheet |
 | Security | RBAC (admin / agent, agents see only their own downline), scrypt passwords, hashed session tokens, AES-256-GCM field encryption of client PII with key rotation, keyed blind index, security headers |
 | Audit | Every write is logged in the same transaction; append-only table enforced by triggers; personal data redacted |
+| Access | One settings page for password change, TOTP two-factor (QR + recovery codes), passkeys (WebAuthn), sessions, and a forgotten-password flow. Login is rate-limited. The public `demo` account can view the agency like an administrator but cannot change rules, users, or its own access settings |
 
 ## Architecture
 
@@ -84,6 +85,12 @@ Printable settlement statement:
 
 ![Statement](docs/screenshots/05-settlement-statement.png)
 
+Mobile (390px):
+
+| | |
+| --- | --- |
+| ![Sign in on a phone](docs/screenshots/11-sign-in-mobile.png) | ![Overview on a phone](docs/screenshots/12-overview-mobile.png) |
+
 ## Code excerpts
 
 Short, curated extracts from the private repository (read-only, not runnable on their own):
@@ -99,10 +106,10 @@ Short, curated extracts from the private repository (read-only, not runnable on 
 
 | Suite | What | Count |
 | --- | --- | --- |
-| Unit | money, periods, career ladder, rules, engine, reconciliation, matching, parsing, crypto, guards | 83 |
+| Unit | money, periods, career ladder, rules, engine, reconciliation, matching, parsing, crypto, guards, TOTP, login identifiers, demo role | 89 |
 | Property-based (fast-check, inside unit) | rounding bounds, allocation exactness, hierarchy payout bound, order independence, clawback bound, reconciliation identity, period arithmetic | 12 properties |
 | Integration (real PostgreSQL) | encryption at rest, rule versioning constraints, import/matching/notifications, confirmation blockers, period lock, append-only audit, RBAC scope, checksum | 10 |
-| End-to-end (Playwright) | auth redirect, bad password, confirmed month + statement, upload + duplicate rejection, notifications, agent scoping | 4 |
+| End-to-end (Playwright) | auth redirect, bad password, confirmed month + statement, upload + duplicate rejection, notifications, demo login, mobile overflow check, agent scoping | 6 |
 
 Coverage of the domain core and security modules: ~91 % statements, ~96 % lines. CI runs typecheck, lint, an additive-only migration check, unit + integration tests with coverage, a full synthetic seed, a production build and the Playwright suite against PostgreSQL 17.
 
