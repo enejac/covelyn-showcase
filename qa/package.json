@@ -1,0 +1,24 @@
+{
+  "name": "covelyn-qa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Black-box test suite for the Covelyn live demo: Playwright E2E + API, k6 smoke",
+  "license": "UNLICENSED",
+  "author": "Enej Žbogar",
+  "scripts": {
+    "test": "playwright test",
+    "test:e2e": "playwright test --project=setup --project=desktop --project=mobile",
+    "test:api": "playwright test --project=setup --project=api",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit",
+    "session-cookie": "node scripts/session-cookie.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/node": "^22",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
